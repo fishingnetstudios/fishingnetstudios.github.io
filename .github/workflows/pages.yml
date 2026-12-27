@@ -1,0 +1,41 @@
+name: Deploy Fishingnet Studios
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Check and stage public files
+        run: |
+          node --check ocean.js
+          mkdir _site
+          cp -R index.html style.css ocean.js assets _site/
+          cd _site
+          grep -hoE 'assets/[a-zA-Z0-9_.-]+' index.html style.css ocean.js | sort -u |
+            while read -r file; do
+              test -s "$file" || { echo "Missing $file"; exit 1; }
+            done
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
