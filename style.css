@@ -348,7 +348,8 @@ main {
   align-items: center;
   gap: 24px;
 }
-.banners a:last-child {
+.banners figure {
+  margin: 0;
   grid-column: 1/-1;
 }
 .community-logo img {
